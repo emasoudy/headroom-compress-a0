@@ -186,10 +186,11 @@ class HeadroomCompress(Extension):
                     heading=heading,
                     content=f"Fields compressed: {compressed_count}\n"
                             f"Transforms: {', '.join(set(all_transforms))}",
-                    id=str(uuid.uuid4()),
                 )
-            except Exception:
-                pass
+            except Exception as e:
+                PrintStyle(font_color="orange", padding=True).print(
+                    f"[headroom_compress] Log failed: {e}"
+                )
             PrintStyle(font_color="#85C1E9", padding=True).print(heading)
 
     # ------------------------------------------------------------------
