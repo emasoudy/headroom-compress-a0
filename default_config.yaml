@@ -1,0 +1,13 @@
+# Minimum tokens in a tool_result field before compression is attempted.
+# Individual tool outputs below this size are passed through untouched.
+min_field_tokens: 200
+
+# Target compression ratio for tool outputs (0.0–1.0).
+# 0.5 = try to keep 50% of tokens. Lower = more aggressive.
+target_ratio: 0.5
+
+# Whether to log compression stats to the A0 context log.
+log_stats: true
+
+# Fallback model name used for token estimation if agent model is unknown.
+fallback_model: gpt-4o

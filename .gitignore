@@ -1,0 +1,6 @@
+stats.json
+__pycache__/
+*.pyc
+*.pyo
+config.json
+execute_record.json

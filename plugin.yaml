@@ -1,0 +1,14 @@
+name: headroom_compress
+title: Headroom Context Compression
+description: >
+  Automatically compresses tool outputs in your agent conversations using Headroom AI.
+  Saves 50-70% tokens on every agent turn by compressing file reads, command output,
+  search results, and API responses. Works with any LLM provider. Zero configuration
+  needed — install, run setup, done.
+version: 1.0.0
+author: Essam Masoudy
+homepage: https://github.com/emasoudy/headroom-compress-a0
+settings_sections:
+  - agent
+per_agent_config: true
+per_project_config: false

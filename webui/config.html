@@ -1,0 +1,109 @@
+<html>
+<head>
+    <title>Headroom Compression</title>
+    <script type="module" src="/plugins/headroom_compress/webui/headroom-store.js"></script>
+    <script type="module">
+        import { store } from "/components/plugins/plugin-settings-store.js";
+    </script>
+</head>
+<body>
+    <div x-data>
+        <template x-if="$store.headroomStore">
+            <div x-init="$store.headroomStore.onOpen()" x-destroy="$store.headroomStore.cleanup()">
+
+                <!-- Loading -->
+                <div x-show="$store.headroomStore.status === 'loading'" class="text-center py-4">
+                    <p>Loading compression stats...</p>
+                </div>
+
+                <!-- Not installed warning -->
+                <div x-show="$store.headroomStore.status === 'ready' && !$store.headroomStore.installed" class="notification-warning">
+                    <p>headroom-ai is not installed. Click <strong>Run Setup</strong> above to install it.</p>
+                </div>
+
+                <!-- Dashboard -->
+                <div x-show="$store.headroomStore.status === 'ready' && $store.headroomStore.installed" class="headroom-dashboard">
+
+                    <!-- Version badge -->
+                    <div class="headroom-version" x-show="$store.headroomStore.version">
+                        <span class="badge">headroom-ai v<span x-text="$store.headroomStore.version"></span></span>
+                    </div>
+
+                    <!-- No stats yet -->
+                    <div x-show="$store.headroomStore.totalEvents === 0" class="text-center py-3">
+                        <p>No compression events yet. Stats will appear here after the agent processes tool outputs.</p>
+                    </div>
+
+                    <!-- Stat cards -->
+                    <div x-show="$store.headroomStore.totalEvents > 0" class="stat-grid">
+                        <div class="stat-card">
+                            <div class="stat-value" x-text="$store.headroomStore.formatTokens($store.headroomStore.totalSaved)"></div>
+                            <div class="stat-label">Tokens Saved</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" x-text="$store.headroomStore.avgRate + '%'"></div>
+                            <div class="stat-label">Avg Compression</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" x-text="$store.headroomStore.totalCompressions"></div>
+                            <div class="stat-label">Fields Compressed</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" x-text="$store.headroomStore.totalEvents"></div>
+                            <div class="stat-label">Compression Events</div>
+                        </div>
+                    </div>
+
+                    <!-- Recent activity -->
+                    <div x-show="$store.headroomStore.recentEvents.length > 0" class="recent-section">
+                        <h4>Recent Activity</h4>
+                        <div class="recent-list">
+                            <template x-for="(evt, idx) in $store.headroomStore.recentEvents.slice(0, 8)" :key="idx">
+                                <div class="recent-item">
+                                    <span class="recent-tool" x-text="evt.tool_name"></span>
+                                    <span class="recent-nums">
+                                        <span x-text="$store.headroomStore.formatTokens(evt.before)"></span>
+                                        →
+                                        <span x-text="$store.headroomStore.formatTokens(evt.after)"></span>
+                                        <span class="recent-pct" x-text="'(-' + Math.round(evt.saved / evt.before * 100) + '%)'"></span>
+                                    </span>
+                                    <span class="recent-time" x-text="$store.headroomStore.formatTime(evt.timestamp)"></span>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+
+                    <!-- Settings -->
+                    <div class="settings-section">
+                        <h4>Settings</h4>
+                        <div class="settings-row">
+                            <label>Minimum field tokens</label>
+                            <input type="number" x-model.number="config.min_field_tokens" min="50" max="5000" step="50" />
+                        </div>
+                        <div class="settings-row">
+                            <label>Target compression ratio</label>
+                            <input type="number" x-model.number="config.target_ratio" min="0.1" max="0.9" step="0.05" />
+                        </div>
+                        <div class="settings-row">
+                            <label>Fallback model name</label>
+                            <input type="text" x-model="config.fallback_model" placeholder="gpt-4o" />
+                        </div>
+                        <div class="settings-row">
+                            <label>
+                                <input type="checkbox" x-model="config.log_stats" />
+                                Log compression stats in agent log
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Refresh -->
+                    <div class="text-center mt-3">
+                        <button @click="$store.headroomStore.fetchStats()" class="button-secondary">Refresh Stats</button>
+                    </div>
+                </div>
+
+            </div>
+        </template>
+    </div>
+</body>
+</html>
