@@ -55,7 +55,6 @@ Restart Agent Zero after manual installation.
 |---------|---------|-------------|
 | **Min field tokens** | `200` | Tool outputs smaller than this are skipped. Lower = more compression. |
 | **Target compression ratio** | `0.5` | How aggressively to compress (0.1 = light, 0.9 = aggressive). |
-| **Fallback model** | `gpt-4o` | Model name passed to Headroom for tokenizer matching. |
 | **Log compression stats** | `true` | Shows compression events in the agent log panel. |
 
 ## Stats Dashboard
