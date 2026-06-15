@@ -62,7 +62,7 @@ class HeadroomCompress(Extension):
             self._notify_missing_dep()
             return
 
-        model_name = self._get_model_name(fallback_model)
+        model_params = self._get_model_params(fallback_model)
 
         total_before = 0
         total_after = 0
@@ -112,9 +112,9 @@ class HeadroomCompress(Extension):
             try:
                 result = hr_compress(
                     [{"role": "user", "content": tool_result_raw}],
-                    model=model_name,
                     compress_user_messages=True,
                     target_ratio=target_ratio,
+                    **model_params,
                 )
             except Exception as e:
                 PrintStyle(font_color="orange", padding=True).print(
@@ -163,7 +163,7 @@ class HeadroomCompress(Extension):
             "compression_ratio": ratio,
             "transforms": list(set(all_transforms)),
             "fields_compressed": compressed_count,
-            "model": model_name,
+            "model": model_params.get("model", "unknown"),
         }
         self.agent.set_data(DATA_NAME_HEADROOM_STATS, stats)
 
@@ -255,14 +255,20 @@ class HeadroomCompress(Extension):
         except Exception:
             pass
 
-    def _get_model_name(self, fallback: str = "gpt-4o") -> str:
+    def _get_model_params(self, fallback: str = "gpt-4o") -> dict:
+        params = {"model": fallback}
         try:
             model = getattr(self.agent.config, "chat_model", None)
-            if model and isinstance(model, str) and model.strip():
-                return model.strip()
+            if model:
+                if hasattr(model, "name") and model.name and model.name.strip():
+                    params["model"] = model.name.strip()
+                if hasattr(model, "api_base") and model.api_base and model.api_base.strip():
+                    params["api_base"] = model.api_base.strip()
+                if hasattr(model, "api_key") and model.api_key and model.api_key.strip():
+                    params["api_key"] = model.api_key.strip()
         except Exception:
             pass
-        return fallback
+        return params
 
     @staticmethod
     def _try_parse_json(content: str):
